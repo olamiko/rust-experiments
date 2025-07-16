@@ -4,7 +4,7 @@ use rand::{
     distr::{Distribution, StandardUniform},
     Rng,
 };
-use serde::{Deserialize, Serialize};
+use serde::{ser, Deserialize, Serialize};
 use std::io::prelude::*;
 use std::io::BufReader;
 use std::{fs::File, io::SeekFrom};
@@ -48,11 +48,12 @@ impl Distribution<Direction> for StandardUniform {
 fn main() {
     // File serialization
     let file = File::create("serialized.txt").unwrap();
-    for number in 0..100 {
+    for number in 0..5 {
         let direction: Direction = rand::random();
         let a = Move::new(number, direction);
 
         let bson_doc = bson::to_document(&a).unwrap();
+        println!("(File) Serialized Movement parameters: {:?}", a);
         bson_doc.to_writer(&file).unwrap();
     }
 
@@ -81,5 +82,20 @@ fn main() {
         if buf_reader.fill_buf().unwrap().is_empty() {
             break;
         }
+    }
+
+    // Vector serialization and deserialization
+    for number in 0..5 {
+        let direction: Direction = rand::random();
+        let a = Move::new(number, direction);
+
+        let ser_vec = bson::to_vec(&a).unwrap();
+
+        let b: Move = bson::from_slice(&ser_vec).unwrap();
+        println!("(Vec serialization) Movement parameters: {:?}", a);
+        println!(
+            "(Vec serialization) Deserialized Movement parameters: {:?}",
+            b
+        );
     }
 }
